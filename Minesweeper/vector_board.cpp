@@ -127,9 +127,7 @@ int main()
     placeMines(board);
     calculateNumbers(board);
 
-    cout << "============================\n";
     cout << "    MINESWEEPER VECTOR      \n";
-    cout << "============================\n";
 
     showInternalBoard(board);
     showDisplayBoard(displayBoard);

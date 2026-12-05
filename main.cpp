@@ -1,18 +1,17 @@
 
 #include <iostream>
-#include "Board.h"
+#include "vBoard.h"
 
 using namespace std;
 
-int main() {
+int main()
+{
+    cout << "MINESWEEPER VECTOR\n";
 
-    cout << "Minesweeper Project Started!" << endl;
-
-    // Create Board Object
     Board myBoard;
 
-    // Display Board
-    myBoard.display();
+    myBoard.showInternalBoard();
+    myBoard.showDisplayBoard();
 
     return 0;
 }

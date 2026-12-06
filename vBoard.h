@@ -21,6 +21,7 @@ public:
 
     void showInternalBoard();
     void showDisplayBoard();
+    bool revealCell(int row, int col);
 };
 
 #endif

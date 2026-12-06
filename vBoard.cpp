@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <random>
 #include <iomanip>
@@ -40,6 +39,7 @@ void Board::placeMines()
             placed++;
         }
     }
+    cout<< "Total Mines Placed: " << placed << endl;
 }
 
 // Har cell ke around mines count karta hai
@@ -122,4 +122,35 @@ void Board::showDisplayBoard()
 
         cout << "\n";
     }
+}
+
+// Player ki selected cell reveal karta hai
+bool Board::revealCell(int row, int col)
+{
+    // Check position
+    if (row < 0 || row >= SIZE || col < 0 || col >= SIZE)
+    {
+        cout << "Invalid position!" << endl;
+        return true;
+    }
+
+    // Check if already revealed
+    if (displayBoard[row][col] != '#')
+    {
+        cout << "Cell already revealed!" << endl;
+        return true;
+    }
+
+    // Check mine
+    if (board[row][col] == -1)
+    {
+        displayBoard[row][col] = '*';
+        cout << "BOOM! Mine found. Game Over!" << endl;
+        return false;
+    }
+
+    // Reveal safe cell
+    displayBoard[row][col] = '0' + board[row][col];
+
+    return true;
 }

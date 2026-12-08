@@ -1,156 +1,173 @@
-#include <iostream>
-#include <random>
-#include <iomanip>
+
 #include "vBoard.h"
+#include <random>
+#include <thread>
+#include <chrono>
 
-using namespace std;
+Board::Board() {
+    flagsPlaced = 0;
 
-// Constructor: dono boards initialize karta hai
-Board::Board()
-{
-    board = vector<vector<int>>(SIZE, vector<int>(SIZE, 0));
-
-    displayBoard = vector<vector<char>>(
-        SIZE, vector<char>(SIZE, '#')
-    );
+    board.resize(SIZE, vector<int>(SIZE, 0));
+    displayBoard.resize(SIZE, vector<char>(SIZE, '#'));
 
     placeMines();
     calculateNumbers();
 }
 
-// Randomly mines place karta hai
-void Board::placeMines()
-{
+void Board::placeMines() {
     random_device rd;
     mt19937 gen(rd());
-
     uniform_int_distribution<> dist(0, SIZE - 1);
 
-    int placed = 0;
+    int minesPlaced = 0;
 
-    while (placed < TOTAL_MINES)
-    {
+    while (minesPlaced < TOTAL_MINES) {
         int row = dist(gen);
         int col = dist(gen);
 
-        if (board[row][col] != -1)
-        {
+        if (board[row][col] != -1) {
             board[row][col] = -1;
-            placed++;
+            minesPlaced++;
         }
     }
-    cout<< "Total Mines Placed: " << placed << endl;
+
+    cout << TOTAL_MINES << " mines placed successfully!\n";
 }
 
-// Har cell ke around mines count karta hai
-void Board::calculateNumbers()
-{
-    for (int i = 0; i < SIZE; i++)
-    {
-        for (int j = 0; j < SIZE; j++)
-        {
-            if (board[i][j] == -1)
+void Board::calculateNumbers() {
+    for (int row = 0; row < SIZE; row++) {
+        for (int col = 0; col < SIZE; col++) {
+
+            if (board[row][col] == -1)
                 continue;
 
             int count = 0;
 
-            for (int r = -1; r <= 1; r++)
-            {
-                for (int c = -1; c <= 1; c++)
-                {
-                    int newRow = i + r;
-                    int newCol = j + c;
+            for (int i = -1; i <= 1; i++) {
+                for (int j = -1; j <= 1; j++) {
+
+                    int newRow = row + i;
+                    int newCol = col + j;
 
                     if (newRow >= 0 && newRow < SIZE &&
-                        newCol >= 0 && newCol < SIZE)
-                    {
+                        newCol >= 0 && newCol < SIZE) {
+
                         if (board[newRow][newCol] == -1)
                             count++;
                     }
                 }
             }
 
-            board[i][j] = count;
+            board[row][col] = count;
         }
     }
 }
 
-// Testing ke liye actual board show karta hai
-void Board::showInternalBoard()
-{
-    cout << "\nINTERNAL BOARD (Testing Only)\n\n";
+void Board::showInternalBoard() {
+    cout << "\nINTERNAL BOARD:\n";
 
-    cout << "    ";
-    for (int j = 0; j < SIZE; j++)
-        cout << setw(3) << j;
+    for (int row = 0; row < SIZE; row++) {
+        for (int col = 0; col < SIZE; col++) {
 
-    cout << "\n";
-
-    for (int i = 0; i < SIZE; i++)
-    {
-        cout << setw(3) << i << " ";
-
-        for (int j = 0; j < SIZE; j++)
-        {
-            if (board[i][j] == -1)
-                cout << setw(3) << "*";
+            if (board[row][col] == -1)
+                cout << "* ";
             else
-                cout << setw(3) << board[i][j];
+                cout << board[row][col] << " ";
         }
-
-        cout << "\n";
+        cout << endl;
     }
 }
 
-// Player ka hidden board show karta hai
-void Board::showDisplayBoard()
-{
-    cout << "\nPLAYER BOARD\n\n";
+void Board::showDisplayBoard() {
+    cout << "\n      MINESWEEPER\n";
+    cout << "Flags Used: " << flagsPlaced << "/" << MAX_FLAGS << endl;
+    cout << "Flags Remaining: " << MAX_FLAGS - flagsPlaced << endl;
 
-    cout << "    ";
-    for (int j = 0; j < SIZE; j++)
-        cout << setw(3) << j;
+    cout << "\n   ";
 
-    cout << "\n";
+    for (int col = 0; col < SIZE; col++)
+        cout << col << " ";
 
-    for (int i = 0; i < SIZE; i++)
-    {
-        cout << setw(3) << i << " ";
+    cout << endl;
 
-        for (int j = 0; j < SIZE; j++)
-            cout << setw(3) << displayBoard[i][j];
+    for (int row = 0; row < SIZE; row++) {
+        cout << row << "  ";
 
-        cout << "\n";
+        for (int col = 0; col < SIZE; col++)
+            cout << displayBoard[row][col] << " ";
+
+        cout << endl;
     }
 }
 
-// Player ki selected cell reveal karta hai
-bool Board::revealCell(int row, int col)
-{
-    // Check position
-    if (row < 0 || row >= SIZE || col < 0 || col >= SIZE)
-    {
-        cout << "Invalid position!" << endl;
+void Board::explosionEffect() {
+    cout << "\nWARNING! MINE DETECTED!\n";
+    this_thread::sleep_for(chrono::milliseconds(700));
+
+    cout << "\n       *\n";
+    this_thread::sleep_for(chrono::milliseconds(300));
+
+    cout << "     * BOOM *\n";
+    this_thread::sleep_for(chrono::milliseconds(500));
+
+    cout << "\n     GAME OVER!\n";
+}
+
+bool Board::revealCell(int row, int col) {
+
+    if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) {
+        cout << "Invalid position!\n";
         return true;
     }
 
-    // Check if already revealed
-    if (displayBoard[row][col] != '#')
-    {
-        cout << "Cell already revealed!" << endl;
+    if (displayBoard[row][col] == 'F') {
+        cout << "This cell is flagged! Remove flag first.\n";
         return true;
     }
 
-    // Check mine
-    if (board[row][col] == -1)
-    {
+    if (displayBoard[row][col] != '#') {
+        cout << "Cell already revealed!\n";
+        return true;
+    }
+
+    if (board[row][col] == -1) {
         displayBoard[row][col] = '*';
-        cout << "BOOM! Mine found. Game Over!" << endl;
+        showDisplayBoard();
+        explosionEffect();
         return false;
     }
 
-    // Reveal safe cell
     displayBoard[row][col] = '0' + board[row][col];
 
     return true;
+}
+
+void Board::toggleFlag(int row, int col) {
+
+    if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) {
+        cout << "Invalid position!\n";
+        return;
+    }
+
+    if (displayBoard[row][col] == 'F') {
+        displayBoard[row][col] = '#';
+        flagsPlaced--;
+
+        cout << "Flag removed successfully!\n";
+    }
+    else if (displayBoard[row][col] == '#') {
+
+        if (flagsPlaced >= MAX_FLAGS) {
+            cout << "You can only place 5 flags!\n";
+            return;
+        }
+
+        displayBoard[row][col] = 'F';
+        flagsPlaced++;
+
+        cout << "Flag placed successfully!\n";
+    }
+    else {
+        cout << "Cannot flag a revealed cell!\n";
+    }
 }

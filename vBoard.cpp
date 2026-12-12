@@ -1,15 +1,15 @@
-
 #include "vBoard.h"
 #include <random>
 #include <thread>
 #include <chrono>
 
-// Constructor: difficulty ke mutabiq board initialize hoga
+// Constructor
 Board::Board(int size, int mines, int maxFlags)
     : SIZE(size),
       TOTAL_MINES(mines),
       MAX_FLAGS(maxFlags),
-      flagsPlaced(0)
+      flagsPlaced(0),
+      revealedCells(0)
 {
     board.resize(SIZE, vector<int>(SIZE, 0));
     displayBoard.resize(SIZE, vector<char>(SIZE, '#'));
@@ -18,6 +18,7 @@ Board::Board(int size, int mines, int maxFlags)
     calculateNumbers();
 }
 
+// Random mine placement
 void Board::placeMines() {
     random_device rd;
     mt19937 gen(rd());
@@ -38,6 +39,7 @@ void Board::placeMines() {
     cout << TOTAL_MINES << " mines placed successfully!\n";
 }
 
+// Calculate neighboring mines
 void Board::calculateNumbers() {
     for (int row = 0; row < SIZE; row++) {
         for (int col = 0; col < SIZE; col++) {
@@ -67,6 +69,7 @@ void Board::calculateNumbers() {
     }
 }
 
+// Display internal board
 void Board::showInternalBoard() {
     cout << "\nINTERNAL BOARD:\n";
 
@@ -82,6 +85,7 @@ void Board::showInternalBoard() {
     }
 }
 
+// Display player board
 void Board::showDisplayBoard() {
     cout << "\n      MINESWEEPER\n";
     cout << "Flags Used: " << flagsPlaced << "/" << MAX_FLAGS << endl;
@@ -104,6 +108,7 @@ void Board::showDisplayBoard() {
     }
 }
 
+// Explosion effect
 void Board::explosionEffect() {
     cout << "\nWARNING! MINE DETECTED!\n";
     this_thread::sleep_for(chrono::milliseconds(700));
@@ -117,6 +122,24 @@ void Board::explosionEffect() {
     cout << "\n     GAME OVER!\n";
 }
 
+// Check winning condition
+bool Board::checkWin() {
+
+    int totalSafeCells = (SIZE * SIZE) - TOTAL_MINES;
+
+    if (revealedCells == totalSafeCells) {
+
+        cout << "\n====================\n";
+        cout << "      YOU WIN!\n";
+        cout << "====================\n";
+
+        return true;
+    }
+
+    return false;
+}
+
+// Reveal selected cell
 bool Board::revealCell(int row, int col) {
 
     if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) {
@@ -134,6 +157,7 @@ bool Board::revealCell(int row, int col) {
         return true;
     }
 
+    // Mine detection
     if (board[row][col] == -1) {
         displayBoard[row][col] = '*';
         showDisplayBoard();
@@ -141,11 +165,21 @@ bool Board::revealCell(int row, int col) {
         return false;
     }
 
+    // Reveal safe cell
     displayBoard[row][col] = '0' + board[row][col];
+
+    // Increase safe cell counter
+    revealedCells++;
+
+    // Check winning condition
+    if (checkWin()) {
+        return false;
+    }
 
     return true;
 }
 
+// Place or remove flag
 void Board::toggleFlag(int row, int col) {
 
     if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) {

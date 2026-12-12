@@ -4,13 +4,16 @@
 
 #include <iostream>
 #include <vector>
+
 using namespace std;
 
-class Board {
+class Board
+{
 private:
-    static const int SIZE = 9;
-    static const int TOTAL_MINES = 10;
-    static const int MAX_FLAGS = 5;
+    int SIZE;
+    int TOTAL_MINES;
+
+    int MAX_FLAGS;
 
     vector<vector<int>> board;
     vector<vector<char>> displayBoard;
@@ -22,7 +25,7 @@ private:
     void explosionEffect();
 
 public:
-    Board();
+    Board(int size, int mines, int maxFlags);
 
     void showInternalBoard();
     void showDisplayBoard();

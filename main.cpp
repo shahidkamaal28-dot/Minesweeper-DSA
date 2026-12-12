@@ -6,7 +6,42 @@ using namespace std;
 
 int main() {
 
-    Board myBoard;
+    int difficulty;
+    int size, mines, maxFlags;
+
+    // Difficulty menu
+    cout << "===== MINESWEEPER =====\n";
+    cout << "\nSelect Difficulty:";
+    cout << "\n1. Easy (3x3)";
+    cout << "\n2. Normal (9x9)";
+    cout << "\n3. Hard (15x15)";
+
+    cout << "\n\nEnter difficulty: ";
+    cin >> difficulty;
+
+    // Set board settings
+    if (difficulty == 1) {
+        size = 3;
+        mines = 2;
+        maxFlags = 2;
+    }
+    else if (difficulty == 2) {
+        size = 9;
+        mines = 10;
+        maxFlags = 5;
+    }
+    else if (difficulty == 3) {
+        size = 15;
+        mines = 40;
+        maxFlags = 10;
+    }
+    else {
+        cout << "\nInvalid difficulty!\n";
+        return 0;
+    }
+
+    // Create board according to selected difficulty
+    Board myBoard(size, mines, maxFlags);
 
     bool gameRunning = true;
 
@@ -26,10 +61,10 @@ int main() {
 
             int row, col;
 
-            cout << "Enter row (0-8): ";
+            cout << "Enter row (0-" << size - 1 << "): ";
             cin >> row;
 
-            cout << "Enter column (0-8): ";
+            cout << "Enter column (0-" << size - 1 << "): ";
             cin >> col;
 
             if (choice == 1) {

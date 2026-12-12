@@ -4,9 +4,13 @@
 #include <thread>
 #include <chrono>
 
-Board::Board() {
-    flagsPlaced = 0;
-
+// Constructor: difficulty ke mutabiq board initialize hoga
+Board::Board(int size, int mines, int maxFlags)
+    : SIZE(size),
+      TOTAL_MINES(mines),
+      MAX_FLAGS(maxFlags),
+      flagsPlaced(0)
+{
     board.resize(SIZE, vector<int>(SIZE, 0));
     displayBoard.resize(SIZE, vector<char>(SIZE, '#'));
 
@@ -158,7 +162,7 @@ void Board::toggleFlag(int row, int col) {
     else if (displayBoard[row][col] == '#') {
 
         if (flagsPlaced >= MAX_FLAGS) {
-            cout << "You can only place 5 flags!\n";
+            cout << "Maximum " << MAX_FLAGS << " flags allowed!\n";
             return;
         }
 

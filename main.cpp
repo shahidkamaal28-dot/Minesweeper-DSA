@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include "vBoard.h"
 
@@ -82,6 +81,9 @@ int main() {
             cout << "\nInvalid choice!\n";
         }
     }
+
+    // Display final board
+    myBoard.showDisplayBoard();
 
     return 0;
 }
